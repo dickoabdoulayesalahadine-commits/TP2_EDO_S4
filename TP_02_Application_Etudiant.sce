@@ -22,8 +22,8 @@ mprintf("Controles Q2 (t0, tN, longueur, couts) : OK\n");
 function z=f_decay(t,y)
     z=-15*y;
 endfunction
-Ns=[5 10 20 40 80];
-methodes=["euler"]; // TODO : ajouter "heun" et "rk4" une fois completes.
+Ns=[5 10 20 40 80 160];
+methodes=["euler", "heun", "rk4"]; // TODO : ajouter "heun" et "rk4" une fois completes.
 resultats=[]; // methode_id : 1=euler, 2=heun, 3=rk4 (ordre fixe).
 // Conserver cet ordre en ajoutant les methodes.
 csvWrite([1;2;3],"TP2_methodes.csv",";",".","%d", ..
@@ -59,8 +59,32 @@ function theta=theta_ref(t,Hval)
     eq=Ta+P/Hval;
     theta=eq+(theta0-eq)*exp(-Hval*t/Cth);
 endfunction
-// TODO D : horizon 1000 s, N=100,10,4 ; comparer les trois methodes.
-// TODO E : reference H=8,10,12 W/K a temps fixes ; interpreter les ecarts.
-// Conseils graphiques dans l'interface Scilab :
-// plot2d(h,E,logflag="ll") pour un tableau d'erreurs positives.
-// Ajouter titres, legendes, unites et identifier les calculs instables.
+diag_lignes = ["methode_id;N;h;Emax;nfev;p_vers_ligne_suivante;stabilite;interpretable"];
+for idx_r = 1:size(resultats, 1)
+    mid = resultats(idx_r, 1); Nv = resultats(idx_r, 2); hv = resultats(idx_r, 3);
+    Ev = resultats(idx_r, 4); cv = resultats(idx_r, 5); pv = resultats(idx_r, 6);
+    zv = -15 * hv; stab = "stable";
+    if (mid==1 & abs(1+zv)>=1) | (mid==2 & abs(1+zv+zv^2/2)>=1) | ..
+       (mid==3 & abs(1+zv+zv^2/2+zv^3/6+zv^4/24)>=1) then stab = "instable"; end
+    interp = "oui";
+    if stab == "instable" | isnan(pv) then interp = "non"; end
+    diag_lignes($+1) = msprintf("%d;%d;%.6f;%.12e;%d;%.6f;%s;%s", mid, Nv, hv, Ev, cv, pv, stab, interp);
+end
+mputl(diag_lignes, "TP2_convergence.csv");
+N_budget = [400, 200, 100];
+mprintf("\n--- Comparaison a cout egal : 400 nfev (Q5) ---\n");
+for m = 1:3
+    [t, y, c] = integrer_edo(f_decay, 0, 1, 1, N_budget(m), methodes(m));
+    Eb = max(abs(y - exp(-15 * t)));
+    mprintf("%-5s (N=%3d, h=%.4f) : Emax = %.6e, nfev = %d\n", methodes(m), N_budget(m), 1/N_budget(m), Eb, c);
+end
+scf(0); clf();
+couleurs = [2, 3, 5];
+for m = 1:3
+    idx = find(resultats(:, 1) == m & resultats(:, 4) > 0);
+    plot2d(resultats(idx, 3), resultats(idx, 4), style=couleurs(m), logflag="ll");
+    e = gce(); e.children(1).mark_style = m; e.children(1).mark_size = 6;
+end
+xtitle("Convergence sur y'' = -15y (t in [0,1])", "Pas h (adimensionne)", "Erreur maximale E_N");
+legend(["Euler (ordre 1)", "Heun (ordre 2)", "RK4 (ordre 4)"], 4);
+xs2png(0, "fig1_convergence.png");
