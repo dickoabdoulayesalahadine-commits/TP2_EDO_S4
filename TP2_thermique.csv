@@ -1,0 +1,10 @@
+methode_id;methode;N;h_s;z;Emax_degC;nfev;stabilite;critere_01degC
+1;euler;100;10.0;-0.10;1.920100107144e-01;100;stable;non
+2;heun;100;10.0;-0.10;6.615436621090e-03;200;stable;oui
+3;rk4;100;10.0;-0.10;3.332410560830e-06;400;stable;oui
+1;euler;10;100.0;-1.00;3.678794411714e+00;10;stable;non
+2;heun;10;100.0;-1.00;1.321205588286e+00;20;stable;non
+3;rk4;10;100.0;-1.00;7.120558828558e-02;40;stable;oui
+1;euler;4;250.0;-2.50;5.062454600070e+01;4;instable;non
+2;heun;4;250.0;-2.50;6.972854990695e+01;8;instable;non
+3;rk4;4;250.0;-2.50;5.663525013761e+00;16;stable;non
