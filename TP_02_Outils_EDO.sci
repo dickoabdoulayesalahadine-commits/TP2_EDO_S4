@@ -21,8 +21,11 @@ function [t,y,nfev] = integrer_edo(f,a,b,y0,N,methode)
             y(k+1) = yk + (h / 2) * (k1 + k2);
             nfev=nfev+2;
         case "rk4" then
-            // TODO R : calculer les quatre pentes et y(k+1).
-            error("TODO R : completer RK4 avant de le lancer");
+            k1 = f(tk, yk);
+            k2 = f(tk + h/2, yk + (h/2) * k1);
+            k3 = f(tk + h/2, yk + (h/2) * k2);
+            k4 = f(tk + h, yk + h * k3);
+            y(k+1) = yk + (h / 6) * (k1 + 2*k2 + 2*k3 + k4);
             nfev=nfev+4;
         else
             error("Methode inconnue : euler, heun ou rk4 attendue");
