@@ -15,8 +15,10 @@ function [t,y,nfev] = integrer_edo(f,a,b,y0,N,methode)
             y(k+1)=yk+h*f(tk,yk);
             nfev=nfev+1;
         case "heun" then
-            // TODO H : k1, predicteur, k2, puis y(k+1).
-            error("TODO H : completer Heun avant de le lancer");
+            k1 = f(tk, yk);
+            ytilde = yk + h * k1;
+            k2 = f(tk + h, ytilde);
+            y(k+1) = yk + (h / 2) * (k1 + k2);
             nfev=nfev+2;
         case "rk4" then
             // TODO R : calculer les quatre pentes et y(k+1).
